@@ -43,7 +43,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 : "${CAMUNDA_OAUTH_URL:=https://login.cloud.camunda.io/oauth/token}"
 : "${CAMUNDA_HUB_BASE_URL:=https://hub.camunda.io}"
-: "${CAMUNDA_CONSOLE_OAUTH_AUDIENCE:=api.cloud.camunda.io}"
+: "${CAMUNDA_CONSOLE_OAUTH_AUDIENCE=api.cloud.camunda.io}"
 
 # Scope the assets to this repository. The source defaults to the "owner/repo"
 # name of the origin remote (for example, "camunda/catalog-template"), so local
@@ -59,17 +59,13 @@ fi
 
 # --- Validate required environment variables ----------------------------------
 
-REQUIRED_VARS=(
-  CAMUNDA_CONSOLE_CLIENT_ID
-  CAMUNDA_CONSOLE_CLIENT_SECRET
-)
-
 MISSING_VARS=()
-for var in "${REQUIRED_VARS[@]}"; do
-  if [[ -z "${!var:-}" ]]; then
-    MISSING_VARS+=("${var}")
-  fi
-done
+if [[ -z "${CAMUNDA_CONSOLE_CLIENT_ID:-}" ]]; then
+  MISSING_VARS+=(CAMUNDA_CONSOLE_CLIENT_ID)
+fi
+if [[ -z "${CAMUNDA_CONSOLE_CLIENT_SECRET:-}" ]]; then
+  MISSING_VARS+=(CAMUNDA_CONSOLE_CLIENT_SECRET)
+fi
 
 if [[ "${#MISSING_VARS[@]}" -gt 0 ]]; then
   echo "Error: the following required environment variables are not set:" >&2
@@ -85,7 +81,7 @@ fi
 echo "Requesting access token..."
 
 # The audience request parameter is only used in SaaS. In Self-Managed the
-# audience is added to the token by Management Identity, so leave the variable unset.
+# audience is added to the token by Management Identity, so set the variable to an empty value.
 AUDIENCE_ARG=()
 if [[ -n "${CAMUNDA_CONSOLE_OAUTH_AUDIENCE:-}" ]]; then
   AUDIENCE_ARG=(--data-urlencode "audience=${CAMUNDA_CONSOLE_OAUTH_AUDIENCE}")
@@ -160,15 +156,16 @@ fi
 
 # --- Submit the full desired state --------------------------------------------
 
-HTTP_STATUS=$(curl --silent --output /dev/null --write-out '%{http_code}' --request PUT \
+RESPONSE=$(curl --silent --show-error --fail-with-body --request PUT \
   "${CAMUNDA_HUB_BASE_URL}/api/v2/catalog/assets/ingestion" \
   --header "Authorization: Bearer ${ACCESS_TOKEN}" \
   "${SOURCE_ARGS[@]}" \
-  "${FORM_ARGS[@]}")
-
-if [[ "${HTTP_STATUS}" == "204" ]]; then
-  echo "Catalog sync completed successfully."
-else
-  echo "Error: Catalog sync failed (HTTP ${HTTP_STATUS})." >&2
+  "${FORM_ARGS[@]}") || {
+  printf 'Error: Catalog sync failed.\n%s\n' "${RESPONSE}" >&2
   exit 1
+}
+
+if [[ -n "${RESPONSE}" ]]; then
+  printf '%s\n' "${RESPONSE}"
 fi
+echo "Catalog sync completed successfully."

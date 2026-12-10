@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json",
-  "name": "Approve request",
-  "id": "com.example.catalog.approve-request",
+  "name": "Scope B",
+  "id": "com.example.catalog.scope.b",
   "description": "Route a request to a reviewer for approval.",
   "version": 1,
   "appliesTo": ["bpmn:Task"],

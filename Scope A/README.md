@@ -4,6 +4,8 @@ category: Human tasks
 tags:
   - approval
   - review
+workspaces:
+  - <WORKSPACE_A_ID>
 ---
 
 ## Approve request

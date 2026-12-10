@@ -23,12 +23,10 @@ Each asset lives in its own directory containing exactly two files:
 
 ```
 .
-├── notify-customer/
-│   ├── README.md              # asset metadata (frontmatter) + description (body)
-│   └── notify-customer.json   # the element template
-├── approve-request/
-│   ├── README.md
-│   └── approve-request.json
+├── Global/
+├── None/
+├── Scope A/
+├── Scope B/
 ├── scripts/
 │   ├── sync-catalog.sh        # discovers assets and calls the Catalog API
 │   └── check-versions.sh      # fails a PR when a changed template is not re-versioned
@@ -46,7 +44,11 @@ Each asset lives in its own directory containing exactly two files:
   asset name, short description, and icon are read from this file, not the
   frontmatter.
 
-The two example assets are placeholders. Replace them with your own templates.
+This branch contains four example assets for workspace scope verification. Replace
+`<WORKSPACE_A_ID>` in `Scope A/README.md` and `<WORKSPACE_B_ID>` in
+`Scope B/README.md` with the IDs of two different workspaces. Leave `Global` and
+`None` unchanged. `Global` has no workspace restriction. `None` uses an unknown
+workspace ID to test the ingestion warning.
 
 ## Setup
 
